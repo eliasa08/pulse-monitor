@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="el" data-accent="aurora">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Pulse Monitor</title>
+  <link rel="icon" href="../assets/pulse.ico">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/views.css">
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <header class="titlebar">
+      <div class="title-drag pywebview-drag-region" id="titleDrag">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#22d3ee"/>
+                <stop offset=".55" stop-color="#8b5cf6"/>
+                <stop offset="1" stop-color="#f472b6"/>
+              </linearGradient>
+            </defs>
+            <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill="#0b1230" stroke="url(#brandGrad)" stroke-width="1.7"/>
+            <path d="M6 17.2h4.3l2.6-6.4 3.6 12.2 3-9.2 1.8 3.4H26" fill="none" stroke="url(#brandGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PULSE</span>
+          <span class="brand-sub">SYSTEM MONITOR</span>
+        </div>
+        <span class="title-separator"></span>
+        <span class="title-host" id="titleHost">—</span>
+      </div>
+
+      <div class="title-status">
+        <div class="live-pill" id="livePill" title="Ζωντανή ανανέωση δεδομένων">
+          <span class="live-dot"></span><span id="liveText">LIVE</span>
+        </div>
+        <button class="icon-btn" id="pauseBtn" type="button" title="Παύση ανανέωσης" aria-label="Παύση ανανέωσης">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="icon-play hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>
+        </button>
+        <div class="clock" id="clock">00:00:00</div>
+      </div>
+
+      <div class="window-controls">
+        <button class="win-btn" type="button" data-win="minimize" title="Ελαχιστοποίηση" aria-label="Ελαχιστοποίηση">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+        </button>
+        <button class="win-btn" id="maxBtn" type="button" data-win="maximize" title="Μεγιστοποίηση" aria-label="Μεγιστοποίηση">
+          <svg class="icon-max" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.2"/></svg>
+          <svg class="icon-restore hidden" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="8.5" width="10" height="10" rx="1.8"/><path d="M8.5 8.5V7.2A1.7 1.7 0 0 1 10.2 5.5h6.3A1.7 1.7 0 0 1 18.2 7.2v6.3a1.7 1.7 0 0 1-1.7 1.7h-1.3"/></svg>
+        </button>
+        <button class="win-btn close" type="button" data-win="close" title="Κλείσιμο" aria-label="Κλείσιμο">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="nav-label">ΠΑΡΑΚΟΛΟΥΘΗΣΗ</div>
+        <nav class="nav" aria-label="Κύρια πλοήγηση">
+          <button class="nav-item active" type="button" data-view="overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
+            <span>Επισκόπηση</span>
+          </button>
+          <button class="nav-item" type="button" data-view="cpu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.2"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg>
+            <span>Επεξεργαστής</span>
+          </button>
+          <button class="nav-item" type="button" data-view="memory">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="6" rx="2"/><rect x="4" y="13" width="16" height="6" rx="2"/><path d="M7.5 8h.01M7.5 16h.01M15 8h2.5M15 16h2.5"/></svg>
+            <span>Μνήμη &amp; Δίσκος</span>
+          </button>
+          <button class="nav-item" type="button" data-view="network">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h4l2.4-6 4 12 2.6-8 1.6 2h2.4"/><path d="M4 19h16" opacity=".35"/></svg>
+            <span>Δίκτυο</span>
+          </button>
+          <button class="nav-item" type="button" data-view="processes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.6" cy="7" r="1.2"/><circle cx="4.6" cy="12" r="1.2"/><circle cx="4.6" cy="17" r="1.2"/></svg>
+            <span>Διεργασίες</span>
+            <span class="nav-badge" id="navProcessCount">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="battery-card" id="batteryCard">
+          <div class="battery-head">
+            <div class="battery-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M13.2 3.5L6.5 13h4.6l-1 7.5 7-10h-4.8z"/></svg>
+            </div>
+            <div class="battery-text">
+              <div class="battery-label">ΜΠΑΤΑΡΙΑ</div>
+              <div class="battery-state" id="batteryState">Ανάγνωση…</div>
+            </div>
+            <div class="battery-pct" id="batteryPct">—</div>
+          </div>
+          <div class="battery-bar"><span id="batteryFill"></span></div>
+        </div>
+
+        <button class="nav-item nav-settings" id="openSettings" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span>Ρυθμίσεις</span>
+        </button>
+
+        <div class="core-badge" id="coreBadge" title="Native backend">
+          <span class="core-dot"></span>
+          <span id="coreBadgeText">C++ CORE</span>
+        </div>
+      </aside>
+
+      <main class="content" id="content">
+        <!-- ============================== OVERVIEW ============================== -->
+        <section class="view active" id="view-overview" data-view="overview">
+          <header class="view-header">
+            <div>
+              <div class="eyebrow">ΚΕΝΤΡΙΚΟΣ ΠΙΝΑΚΑΣ</div>
+              <h1>Επισκόπηση συστήματος</h1>
+            </div>
+            <div class="header-chips">
+              <span class="chip">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2.2"/><path d="M8.5 20h7M12 16v4"/></svg>
+                <span id="ovHost">—</span>
+              </span>
+              <span class="chip">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                <span id="ovUptime">—</span>
+              </span>
+            </div>
+          </header>
+
+          <div class="kpi-grid">
+            <article class="card kpi-card tone-cyan">
+              <div class="ring ring-kpi">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle class="ring-progress" id="ringCpu" cx="60" cy="60" r="50"/></svg>
+                <div class="ring-center"><span class="ring-value" id="ovCpuValue">0</span><span class="ring-unit">%</span></div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">ΕΠΕΞΕΡΓΑΣΤΗΣ</div>
+                <div class="kpi-title" id="ovCpuName">—</div>
+                <div class="kpi-sub" id="ovCpuSub">—</div>
+                <span class="kpi-chip" id="ovCpuChip">—</span>
+              </div>
+            </article>
+
+            <article class="card kpi-card tone-violet">
+              <div class="ring ring-kpi">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle class="ring-progress" id="ringRam" cx="60" cy="60" r="50"/></svg>
+                <div class="ring-center"><span class="ring-value" id="ovRamValue">0</span><span class="ring-unit">%</span></div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">ΜΝΗΜΗ RAM</div>
+                <div class="kpi-title" id="ovRamTitle">—</div>
+                <div class="kpi-sub" id="ovRamSub">—</div>
+                <span class="kpi-chip" id="ovRamChip">—</span>
+              </div>
+            </article>
+
+            <article class="card kpi-card tone-lime">
+              <div class="ring ring-kpi">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle class="ring-progress" id="ringDisk" cx="60" cy="60" r="50"/></svg>
+                <div class="ring-center"><span class="ring-value" id="ovDiskValue">0</span><span class="ring-unit">%</span></div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label" id="ovDiskLabel">ΔΙΣΚΟΣ</div>
+                <div class="kpi-title" id="ovDiskTitle">—</div>
+                <div class="kpi-sub" id="ovDiskSub">—</div>
+                <span class="kpi-chip" id="ovDiskChip">NVMe</span>
+              </div>
+            </article>
+
+            <article class="card kpi-card tone-warm">
+              <div class="ring ring-kpi">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle class="ring-progress" id="ringTemp" cx="60" cy="60" r="50"/></svg>
+                <div class="ring-center"><span class="ring-value" id="ovTempValue">—</span><span class="ring-unit" id="ovTempUnit">°C</span></div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">ΘΕΡΜΟΚΡΑΣΙΑ</div>
+                <div class="kpi-title" id="ovTempTitle">SSD</div>
+                <div class="kpi-sub" id="ovTempSub">—</div>
+                <span class="kpi-chip" id="ovTempChip">—</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="overview-mid">
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h3>Φορτίο CPU &amp; RAM</h3>
+                  <p class="card-sub">Τελευταία 60 δευτερόλεπτα</p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><i class="legend-dot cyan"></i>CPU <b id="ovChartCpu">0%</b></span>
+                  <span class="legend-item"><i class="legend-dot violet"></i>RAM <b id="ovChartRam">0%</b></span>
+                </div>
+              </div>
+              <div class="chart chart-fill" id="chartOverview"></div>
+            </article>
+
+            <article class="card info-card">
+              <div class="card-head">
+                <h3>Πληροφορίες συστήματος</h3>
+                <span class="badge-soft accent" id="infoOsBadge">Windows</span>
+              </div>
+              <div class="info-list">
+                <div class="info-row"><span class="info-key">Υπολογιστής</span><span class="info-val" id="infoModel">—</span></div>
+                <div class="info-row"><span class="info-key">Λειτουργικό</span><span class="info-val" id="infoOs">—</span></div>
+                <div class="info-row"><span class="info-key">Επεξεργαστής</span><span class="info-val" id="infoCpu">—</span></div>
+                <div class="info-row"><span class="info-key">Γραφικά</span><span class="info-val" id="infoGpu">—</span></div>
+                <div class="info-row"><span class="info-key">Μνήμη</span><span class="info-val" id="infoRam">—</span></div>
+                <div class="info-row"><span class="info-key">Χρόνος λειτουργίας</span><span class="info-val" id="infoUptime">—</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="overview-bottom">
+            <article class="card mini-card">
+              <div class="card-head">
+                <h3>Πυρήνες CPU</h3>
+                <span class="badge-soft" id="ovCoreBadge">—</span>
+              </div>
+              <div class="cores-mini" id="ovCores"></div>
+            </article>
+
+            <article class="card mini-card disk-mini">
+              <div class="card-head">
+                <h3>Δίσκος &amp; Θερμοκρασία</h3>
+                <span class="badge-soft accent" id="ovDiskBadge">NVMe</span>
+              </div>
+              <div class="disk-model" id="ovDiskModel">—</div>
+              <div class="cap-row"><span id="ovDiskUsageLabel">—</span><b id="ovDiskPct">0%</b></div>
+              <div class="cap-bar"><span id="ovDiskBar"></span></div>
+              <div class="disk-mini-foot">
+                <div class="temp-pill" id="ovTempPill">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.6V5.5a2 2 0 1 1 4 0v8.1a4 4 0 1 1-4 0z"/><path d="M12 9v6.5"/></svg>
+                  <b id="ovDiskTemp">—</b>
+                  <span id="ovDiskTempState">—</span>
+                </div>
+                <div class="io-pair">
+                  <span class="io-item"><i class="down">↓</i><b id="ovDiskRead">0 B/s</b></span>
+                  <span class="io-item"><i class="up">↑</i><b id="ovDiskWrite">0 B/s</b></span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card mini-card net-mini">
+              <div class="card-head">
+                <h3>Δίκτυο</h3>
+                <span class="badge-soft" id="ovNetBadge">—</span>
+              </div>
+              <div class="net-mini-rates">
+                <div><span class="net-dir down">↓ Λήψη</span><b id="ovNetDown">0 B/s</b></div>
+                <div><span class="net-dir up">↑ Αποστολή</span><b id="ovNetUp">0 B/s</b></div>
+              </div>
+              <div class="chart chart-mini" id="chartMiniNet"></div>
+              <div class="net-mini-foot" id="ovNetFoot">—</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================ CPU ================================= -->
+        <section class="view" id="view-cpu" data-view="cpu">
+          <header class="view-header">
+            <div>
+              <div class="eyebrow">ΕΠΕΞΕΡΓΑΣΤΗΣ</div>
+              <h1>Απόδοση CPU</h1>
+            </div>
+            <div class="header-chips">
+              <span class="chip" id="cpuModelChip">—</span>
+            </div>
+          </header>
+
+          <div class="grid-12 cpu-grid">
+            <article class="card cpu-hero span-5">
+              <div class="ring ring-big tone-cyan">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle class="ring-progress" id="ringCpuBig" cx="60" cy="60" r="50"/></svg>
+                <div class="ring-center"><span class="ring-value" id="cpuBigValue">0</span><span class="ring-unit">%</span></div>
+              </div>
+              <div class="cpu-hero-body">
+                <div class="kpi-label">ΣΥΝΟΛΙΚΟ ΦΟΡΤΙΟ</div>
+                <div class="hero-title" id="cpuBigState">—</div>
+                <div class="stat-list">
+                  <div><span>Τρέχουσα συχνότητα</span><b id="cpuMhz">—</b></div>
+                  <div><span>Φυσικοί πυρήνες</span><b id="cpuPhys">—</b></div>
+                  <div><span>Λογικοί πυρήνες</span><b id="cpuLogical">—</b></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card span-4">
+              <div class="card-head">
+                <h3>Φορτίο ανά πυρήνα</h3>
+                <span class="badge-soft" id="cpuCoresBadge">—</span>
+              </div>
+              <div class="cores-grid" id="cpuCoresGrid"></div>
+            </article>
+
+            <article class="card span-3 temp-card">
+              <div class="card-head">
+                <h3>Θερμοκρασίες</h3>
+                <svg class="head-icon warm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.6V5.5a2 2 0 1 1 4 0v8.1a4 4 0 1 1-4 0z"/><path d="M12 9v6.5"/></svg>
+              </div>
+              <div class="temp-block">
+                <div class="temp-key">CPU</div>
+                <div class="temp-big" id="cpuTempValue">—</div>
+                <div class="temp-state" id="cpuTempState">—</div>
+              </div>
+              <div class="temp-divider"></div>
+              <div class="temp-block small">
+                <div class="temp-row"><span class="temp-key">SSD</span><b id="cpuSsdTemp">—</b></div>
+                <div class="temp-bar"><span id="cpuSsdTempBar"></span></div>
+                <div class="temp-hint" id="cpuTempHint">—</div>
+              </div>
+            </article>
+
+            <article class="card chart-card span-8 h-row2">
+              <div class="card-head">
+                <div>
+                  <h3>Ιστορικό φορτίου</h3>
+                  <p class="card-sub">CPU και μνήμη · τελευταία 60 δευτερόλεπτα</p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><i class="legend-dot cyan"></i>CPU <b id="cpuHistNow">0%</b></span>
+                  <span class="legend-item"><i class="legend-dot violet"></i>RAM <b id="cpuHistRam">0%</b></span>
+                </div>
+              </div>
+              <div class="chart chart-fill" id="chartCpu"></div>
+            </article>
+
+            <article class="card span-4 h-row2 top-procs-card">
+              <div class="card-head">
+                <h3>Κορυφαίες διεργασίες</h3>
+                <button class="link-btn" type="button" data-goto="processes">Όλες →</button>
+              </div>
+              <div class="top-proc-list" id="cpuTopProcs"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================ MEMORY & DISK =========================== -->
+        <section class="view" id="view-memory" data-view="memory">
+          <header class="view-header">
+            <div>
+              <div class="eyebrow">ΜΝΗΜΗ &amp; ΑΠΟΘΗΚΕΥΣΗ</div>
+              <h1>Μνήμη &amp; Δίσκος</h1>
+            </div>
+            <div class="header-chips">
+              <span class="chip" id="memChipUsed">—</span>
+              <span class="chip" id="memChipCommit">—</span>
+            </div>
+          </header>
+
+          <div class="grid-12">
+            <article class="card mem-hero span-5 h-mem">
+              <div class="ring ring-big tone-violet">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle class="ring-progress" id="ringRamBig" cx="60" cy="60" r="50"/></svg>
+                <div class="ring-center"><span class="ring-value" id="memBigValue">0</span><span class="ring-unit">%</span></div>
+              </div>
+              <div class="mem-hero-body">
+                <div class="kpi-label">ΜΝΗΜΗ RAM</div>
+                <div class="hero-title" id="memBigTitle">—</div>
+                <div class="mem-stats">
+                  <div><span>Διαθέσιμη</span><b id="memAvailable">—</b></div>
+                  <div><span>Cache</span><b id="memCache">—</b></div>
+                </div>
+                <div class="commit-row"><span>Commit</span><b id="memCommit">—</b></div>
+                <div class="cap-bar violet"><span id="memCommitBar"></span></div>
+              </div>
+            </article>
+
+            <article class="card chart-card span-7 h-mem">
+              <div class="card-head">
+                <div>
+                  <h3>Ιστορικό μνήμης</h3>
+                  <p class="card-sub">Τελευταία 60 δευτερόλεπτα</p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><i class="legend-dot violet"></i>RAM <b id="memHistNow">0%</b></span>
+                </div>
+              </div>
+              <div class="chart chart-fill" id="chartMemory"></div>
+            </article>
+
+            <article class="card disk-hero span-5 h-disk">
+              <div class="card-head">
+                <h3>Φυσικός δίσκος</h3>
+                <span class="badge-soft accent" id="diskBusBadge">NVMe</span>
+              </div>
+              <div class="disk-model big" id="diskModel">—</div>
+              <div class="disk-hero-top">
+                <div class="disk-temp-big">
+                  <span id="diskTempBig">—</span>
+                  <small>θερμοκρασία</small>
+                </div>
+                <div class="disk-meta">
+                  <div><span>Χωρητικότητα</span><b id="diskSize">—</b></div>
+                  <div><span>Κατάσταση</span><b id="diskTempState">—</b></div>
+                  <div><span>Ροή τώρα</span><b id="diskRates">—</b></div>
+                </div>
+              </div>
+              <div class="volumes-list" id="diskVolumes"></div>
+            </article>
+
+            <article class="card chart-card span-7 h-disk">
+              <div class="card-head">
+                <div>
+                  <h3>Δραστηριότητα δίσκου</h3>
+                  <p class="card-sub">Ανάγνωση και εγγραφή ανά δευτερόλεπτο</p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><i class="legend-dot lime"></i>Ανάγν. <b id="diskReadNow">0 B/s</b></span>
+                  <span class="legend-item"><i class="legend-dot pink"></i>Εγγρ. <b id="diskWriteNow">0 B/s</b></span>
+                </div>
+              </div>
+              <div class="chart chart-fill" id="chartDisk"></div>
+            </article>
+
+            <article class="card span-12 ram-modules-card">
+              <div class="card-head">
+                <h3>Μονάδες μνήμης</h3>
+                <span class="badge-soft" id="ramModulesBadge">—</span>
+              </div>
+              <div class="ram-modules" id="ramModules"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =============================== NETWORK ============================== -->
+        <section class="view" id="view-network" data-view="network">
+          <header class="view-header">
+            <div>
+              <div class="eyebrow">ΔΙΚΤΥΟ</div>
+              <h1>Κίνηση δικτύου</h1>
+            </div>
+            <div class="header-chips">
+              <span class="chip"><i class="status-dot" id="netStatusDot"></i><span id="netStatusText">Ανάγνωση…</span></span>
+            </div>
+          </header>
+
+          <div class="grid-12">
+            <article class="card net-stat span-3 tone-cyan">
+              <div class="net-stat-icon down" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5v15M6 13.5l6 6 6-6"/></svg>
+              </div>
+              <div class="net-stat-body">
+                <div class="kpi-label">ΛΗΨΗ</div>
+                <div class="net-big" id="netDownBig">0 B/s</div>
+                <div class="net-total">Σύνολο <b id="netRecvTotal">—</b></div>
+              </div>
+            </article>
+
+            <article class="card net-stat span-3 tone-violet">
+              <div class="net-stat-icon up" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></svg>
+              </div>
+              <div class="net-stat-body">
+                <div class="kpi-label">ΑΠΟΣΤΟΛΗ</div>
+                <div class="net-big" id="netUpBig">0 B/s</div>
+                <div class="net-total">Σύνολο <b id="netSentTotal">—</b></div>
+              </div>
+            </article>
+
+            <article class="card net-conn span-6">
+              <div class="conn-head">
+                <div class="conn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 9.5a12.5 12.5 0 0 1 16 0M7 13a8 8 0 0 1 10 0M9.8 16.3a3.5 3.5 0 0 1 4.4 0"/><circle cx="12" cy="19.2" r=".9" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <div class="conn-title">
+                  <div class="kpi-label">ΕΝΕΡΓΗ ΣΥΝΔΕΣΗ</div>
+                  <div class="conn-name" id="netConnName">—</div>
+                </div>
+                <span class="badge-soft accent" id="netSpeed">—</span>
+              </div>
+              <div class="conn-grid">
+                <div><span>IPv4</span><b id="netIp">—</b></div>
+                <div><span>IPv6</span><b id="netIpv6">—</b></div>
+                <div><span>Κατάσταση</span><b id="netLinkState">—</b></div>
+              </div>
+            </article>
+
+            <article class="card chart-card span-12 h-netchart">
+              <div class="card-head">
+                <div>
+                  <h3>Κίνηση δικτύου</h3>
+                  <p class="card-sub">Τελευταία 60 δευτερόλεπτα</p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><i class="legend-dot cyan"></i>Λήψη <b id="netDownNow">0 B/s</b></span>
+                  <span class="legend-item"><i class="legend-dot violet"></i>Αποστολή <b id="netUpNow">0 B/s</b></span>
+                </div>
+              </div>
+              <div class="chart chart-fill" id="chartNetwork"></div>
+            </article>
+
+            <article class="card span-12 net-adapters-card">
+              <div class="card-head">
+                <h3>Προσαρμογείς δικτύου</h3>
+                <span class="badge-soft" id="netAdapterCount">—</span>
+              </div>
+              <div class="adapter-list" id="netAdapters"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== PROCESSES ============================= -->
+        <section class="view view-processes" id="view-processes" data-view="processes">
+          <header class="view-header">
+            <div>
+              <div class="eyebrow">ΔΙΕΡΓΑΣΙΕΣ</div>
+              <h1>Ενεργές διεργασίες</h1>
+            </div>
+            <div class="proc-toolbar">
+              <label class="search-box" for="procSearch">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+                <input id="procSearch" type="text" placeholder="Αναζήτηση διεργασίας…" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+          </header>
+
+          <article class="card proc-card">
+            <div class="proc-summary">
+              <span><b id="procCount">—</b> διεργασίες σε λειτουργία</span>
+              <span class="proc-update">Ταξινόμηση: <b id="procSortLabel">CPU</b> · εμφανίζονται έως 40</span>
+            </div>
+            <div class="table-wrap" id="procTableWrap">
+              <table class="proc-table">
+                <thead>
+                  <tr>
+                    <th class="col-rank">#</th>
+                    <th class="col-name">Διεργασία</th>
+                    <th class="col-pid">PID</th>
+                    <th class="col-cpu sortable" data-sort="cpu">CPU <span class="sort-arrow"></span></th>
+                    <th class="col-mem sortable" data-sort="memory">Μνήμη <span class="sort-arrow"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="procTbody"></tbody>
+              </table>
+              <div class="empty-state hidden" id="procEmpty">Δεν βρέθηκαν διεργασίες με αυτό το όνομα.</div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">ΠΡΟΣΑΡΜΟΓΗ</div>
+          <h2 id="settingsTitle">Ρυθμίσεις</h2>
+        </div>
+        <button class="icon-btn modal-close" id="closeSettings" type="button" aria-label="Κλείσιμο ρυθμίσεων">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">Χρώμα συστήματος</div>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-option" type="button" data-theme="aurora"><span class="theme-swatch sw-aurora"></span><span>Aurora</span></button>
+          <button class="theme-option" type="button" data-theme="sunset"><span class="theme-swatch sw-sunset"></span><span>Δύση</span></button>
+          <button class="theme-option" type="button" data-theme="emerald"><span class="theme-swatch sw-emerald"></span><span>Σμαράγδι</span></button>
+          <button class="theme-option" type="button" data-theme="royal"><span class="theme-swatch sw-royal"></span><span>Βασιλικό</span></button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">Ρυθμός ανανέωσης</div>
+        <div class="segmented" id="intervalGroup">
+          <button type="button" data-interval="500">0,5s</button>
+          <button type="button" data-interval="1000">1s</button>
+          <button type="button" data-interval="2000">2s</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Πάντα στην κορυφή</div>
+          <div class="setting-desc">Το παράθυρο μένει πάνω από τα υπόλοιπα.</div>
+        </div>
+        <button class="switch" id="pinSwitch" type="button" role="switch" aria-checked="false" aria-label="Πάντα στην κορυφή">
+          <span></span>
+        </button>
+      </div>
+
+      <div class="modal-note" id="modalNote">—</div>
+
+      <div class="modal-footer">
+        <button class="btn ghost" id="resetSettings" type="button">Επαναφορά</button>
+        <button class="btn primary" id="doneSettings" type="button">Έτοιμο</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

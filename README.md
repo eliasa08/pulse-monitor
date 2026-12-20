@@ -22,33 +22,3 @@
 
 
 
-### Requirements
-
-- Windows 10 or 11 (64-bit).
-- Microsoft Edge WebView2 Runtime (usually preinstalled on Windows 11).
-- Python 3.10+ (only required when running from source).
-
-### From Source
-
-```bash
-git clone https://github.com/eliasa08/pulse-monitor.git
-cd pulse-monitor
-pip install -r requirements.txt
-python app.py
-```
-
-### From Release
-
-Download the latest `PulseMonitor.exe` from the Releases section and run it. No installation is required.
-
-## 🧱 Project Structure
-
-```text
-pulse-monitor/
-├── app.py              # Entry point, pywebview window, Win32 chrome, JS bridge
-├── collector.py        # Combines native and Python metrics into UI snapshots
-├── pulse_core.py       # ctypes bridge to pulse_core.dll
-├── fallback_core.py    # Pure-Python fallback (psutil)
-├── system_info.py      # Static hardware/
-
-

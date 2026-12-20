@@ -19,6 +19,8 @@
 - **Logging** to a rotating log file (`%LOCALAPPDATA%\PulseMonitor\pulse.log`).
 
 ## 🚀 Installation
+https://github.com/eliasa08/pulse-monitor/tree/main/installer
 
+# Contact with author : eliasadam12@outlook.com
 
 
